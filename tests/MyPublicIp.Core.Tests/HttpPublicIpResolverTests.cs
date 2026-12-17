@@ -84,6 +84,28 @@ public sealed class HttpPublicIpResolverTests
             () => resolver.ResolveAsync(AddressFamily.InterNetwork, new CancellationToken(canceled: true)));
     }
 
+    [Fact]
+    public async Task Rejects_an_oversized_answer_and_falls_back()
+    {
+        var handler = new StubHttpHandler()
+            .Respond(First, HttpStatusCode.OK, new string(' ', HttpPublicIpResolver.MaxResponseSize + 1) + "203.0.113.1")
+            .Respond(Second, HttpStatusCode.OK, "203.0.113.42");
+        var resolver = new HttpPublicIpResolver(HttpPublicIpResolver.CreateHttpClient("2.1.0", handler), Endpoints);
+
+        IPAddress? address = await resolver.ResolveAsync(AddressFamily.InterNetwork, TestContext.Current.CancellationToken);
+
+        Assert.Equal(IPAddress.Parse("203.0.113.42"), address);
+        Assert.Equal([First, Second], handler.Requests);
+    }
+
+    [Fact]
+    public void Sends_the_app_version_in_the_user_agent()
+    {
+        using HttpClient http = HttpPublicIpResolver.CreateHttpClient("2.1.0", new StubHttpHandler());
+
+        Assert.StartsWith("MyPublicIp/2.1.0 ", http.DefaultRequestHeaders.UserAgent.ToString(), StringComparison.Ordinal);
+    }
+
     private static Task<IPAddress?> ResolveIPv4(StubHttpHandler handler) =>
         new HttpPublicIpResolver(new HttpClient(handler), Endpoints)
             .ResolveAsync(AddressFamily.InterNetwork, TestContext.Current.CancellationToken);

@@ -74,6 +74,20 @@ public sealed class HttpGeoLocatorTests
         Assert.Equal(expected, HttpGeoLocator.CleanProvider(organization));
     }
 
+    [Fact]
+    public async Task Rejects_an_oversized_answer_and_falls_back()
+    {
+        string padding = new(' ', PublicIp.HttpPublicIpResolver.MaxResponseSize);
+        var handler = new StubHttpHandler()
+            .Respond(IpInfo, HttpStatusCode.OK, $$"""{"country":"DE",{{padding}}"org":"AS64501 Other"}""")
+            .Respond(IpApi, HttpStatusCode.OK, """{"country_code":"FR","org":"Aurora Telecom SA"}""");
+        var locator = new HttpGeoLocator(PublicIp.HttpPublicIpResolver.CreateHttpClient("2.1.0", handler));
+
+        GeoInfo? info = await locator.LocateAsync(Address, TestContext.Current.CancellationToken);
+
+        Assert.Equal("FR", info?.CountryCode);
+    }
+
     private static Task<GeoInfo?> Locate(StubHttpHandler handler) =>
         new HttpGeoLocator(new HttpClient(handler)).LocateAsync(Address, TestContext.Current.CancellationToken);
 }

@@ -1,6 +1,7 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using MyPublicIp.Core.Layout;
 using MyPublicIp.Core.ViewModels;
@@ -139,6 +140,12 @@ public sealed partial class FlyoutWindow : Window
         HistoryPanel.Visibility = tab == "History" ? Visibility.Visible : Visibility.Collapsed;
         SettingsPanel.Visibility = tab == "Settings" ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    /// <summary>Asks for a confirmation before erasing the history.</summary>
+    private void OnClearHistoryClicked(object sender, RoutedEventArgs e) => FlyoutBase.ShowAttachedFlyout((FrameworkElement)sender);
+
+    /// <summary>The confirmation button runs the command; the confirmation then has nothing left to show.</summary>
+    private void OnClearHistoryConfirmed(object sender, RoutedEventArgs e) => ClearHistoryFlyout.Hide();
 
     private void OnEscapeInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {

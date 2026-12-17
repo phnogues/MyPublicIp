@@ -30,7 +30,7 @@ in the app; they are never sent anywhere.
   and the VPN connected at that time), shown in the app.
 - A few settings: start with Windows, notifications, keyboard shortcut, first-run setup done, tip closed.
 
-This data never leaves your device. Uninstalling the app removes it.
+This data never leaves your device. The history can be cleared at any time from the History tab, and uninstalling the app removes everything.
 
 ## What the app does not do
 
@@ -61,7 +61,7 @@ Comme tout serveur web, ces services voient l'adresse IP publique d'où vient la
 
 **Ce que l'application lit sur votre appareil :** la carte réseau utilisée pour accéder à Internet (adresse locale, passerelle, serveurs DNS, adresse MAC, nom du réseau, force du signal) et la présence d'une carte VPN. Ces informations sont seulement affichées dans l'application et ne sont jamais envoyées.
 
-**Ce qui reste sur votre appareil :** la liste de vos adresses publiques récentes (20 au maximum, avec leur date, leur pays et le VPN connecté à ce moment-là) et quelques réglages (démarrage avec Windows, notifications, raccourci clavier, premier lancement, astuce fermée). Ces données ne quittent jamais votre appareil et sont supprimées avec l'application.
+**Ce qui reste sur votre appareil :** la liste de vos adresses publiques récentes (20 au maximum, avec leur date, leur pays et le VPN connecté à ce moment-là) et quelques réglages (démarrage avec Windows, notifications, raccourci clavier, premier lancement, astuce fermée). Ces données ne quittent jamais votre appareil. L'historique peut être effacé à tout moment depuis l'onglet Historique, et la désinstallation de l'application supprime tout.
 
 L'application ne collecte et n'envoie aucune donnée personnelle au développeur. Elle n'utilise ni statistiques, ni publicité, ni suivi, et ne demande aucun compte. Elle n'utilise pas la position de votre appareil : la localisation affichée est celle enregistrée pour votre adresse IP publique.
 

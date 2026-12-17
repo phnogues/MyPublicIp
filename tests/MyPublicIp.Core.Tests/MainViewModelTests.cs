@@ -134,6 +134,55 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Locates_a_new_address_published_before_the_end_of_the_lookup()
+    {
+        MainViewModel viewModel = _fixture.CreateMain();
+        Publish("203.0.113.42", null);
+
+        // A new IPv4 is published while IPv6 is still being looked up, then the lookup completes
+        _fixture.Monitor.Publish(new IpSnapshot(IpLookupStatus.Ok, "198.51.100.7", null, Now.AddMinutes(1), IsRefreshing: true));
+        _fixture.Monitor.Publish(new IpSnapshot(IpLookupStatus.Ok, "198.51.100.7", null, Now.AddMinutes(1), IsRefreshing: false));
+
+        Assert.Equal(["203.0.113.42", "198.51.100.7"], _fixture.Geo.Requests);
+        Assert.Equal("DE", viewModel.Connection.CountryCode);
+        Assert.Equal("DE", viewModel.History[0].CountryCode);
+    }
+
+    [Fact]
+    public void Reads_the_local_network_once_per_lookup()
+    {
+        _ = _fixture.CreateMain();
+        int readsBefore = _fixture.LocalNetwork.VpnReads;
+
+        _fixture.Monitor.Publish(new IpSnapshot(IpLookupStatus.Pending, null, null, null, IsRefreshing: true));
+        _fixture.Monitor.Publish(new IpSnapshot(IpLookupStatus.Ok, "203.0.113.42", null, Now, IsRefreshing: true));
+        Publish("203.0.113.42", "2001:db8::42");
+
+        Assert.Equal(readsBefore + 1, _fixture.LocalNetwork.VpnReads);
+    }
+
+    [Fact]
+    public void Clears_the_history_and_records_the_current_address_again_without_notifying()
+    {
+        _fixture.HistoryStore.Save([new IpHistoryEntry(Now.AddDays(-1), "198.51.100.7", null, CountryCode: "DE")]);
+        MainViewModel viewModel = _fixture.CreateMain();
+        Publish("203.0.113.42", null);
+        Assert.True(viewModel.ClearHistoryCommand.CanExecute(null));
+
+        viewModel.ClearHistoryCommand.Execute(null);
+
+        Assert.Empty(viewModel.History);
+        Assert.False(viewModel.HasHistory);
+        Assert.False(viewModel.ClearHistoryCommand.CanExecute(null));
+        Assert.Empty(_fixture.HistoryStore.Load());
+
+        Publish("198.51.100.7", null, minutes: 15);
+
+        Assert.Equal(["198.51.100.7"], viewModel.History.Select(r => r.Address));
+        Assert.Empty(_fixture.Notifier.Notifications);
+    }
+
+    [Fact]
     public void Lists_recent_addresses_with_readable_times()
     {
         var older = new IpHistoryEntry(Now.AddDays(-5), "192.0.2.81", null, CountryCode: "ES");

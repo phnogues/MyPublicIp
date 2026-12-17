@@ -88,6 +88,15 @@
   <data name="HistoryEmpty.Text" xml:space="preserve">
     <value>No address recorded yet.</value>
   </data>
+  <data name="ClearHistoryButton.Content" xml:space="preserve">
+    <value>Clear history</value>
+  </data>
+  <data name="ClearHistoryConfirmText.Text" xml:space="preserve">
+    <value>Every recorded address will be erased from this computer.</value>
+  </data>
+  <data name="ClearHistoryConfirmButton.Content" xml:space="preserve">
+    <value>Clear</value>
+  </data>
   <data name="PinTipInfoBar.Title" xml:space="preserve">
     <value>Tip</value>
   </data>

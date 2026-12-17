@@ -50,7 +50,9 @@ public partial class App : Application
         ILocalizer localizer = new ResourceLocalizer();
         var settings = new PackagedAppSettings();
         var notifier = new AppNotificationUserNotifier(localizer);
-        HttpClient http = HttpPublicIpResolver.CreateHttpClient();
+        Windows.ApplicationModel.PackageVersion version = Windows.ApplicationModel.Package.Current.Id.Version;
+        string versionText = $"{version.Major}.{version.Minor}.{version.Build}";
+        HttpClient http = HttpPublicIpResolver.CreateHttpClient(versionText);
 
         IPublicIpResolver resolver;
         IIpHistoryStore historyStore;
@@ -85,8 +87,7 @@ public partial class App : Application
             new NetworkViewModel(localNetwork, _clipboard, localizer, TimeProvider.System),
             new SettingsViewModel(new PackagedStartupManager(), settings, _hotkey, localizer));
 
-        Windows.ApplicationModel.PackageVersion version = Windows.ApplicationModel.Package.Current.Id.Version;
-        _flyout = new FlyoutWindow(_viewModel, localizer.Get("AppName"), localizer.Format("VersionText", $"{version.Major}.{version.Minor}.{version.Build}"));
+        _flyout = new FlyoutWindow(_viewModel, localizer.Get("AppName"), localizer.Format("VersionText", versionText));
         _menuTheme = new MenuTheme();
         _tray = new TrayIconController(_viewModel, localizer, ToggleFlyout, ShowFlyout, Quit);
 

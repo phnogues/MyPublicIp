@@ -15,8 +15,15 @@ public sealed class HttpPublicIpResolver : IPublicIpResolver
         _endpoints = endpoints;
     }
 
+    /// <summary>
+    /// Largest answer accepted. An address or a location fits in a few hundred bytes: a bigger answer
+    /// means a broken or hostile service, and is rejected without being read in full.
+    /// </summary>
+    internal const int MaxResponseSize = 16 * 1024;
+
     /// <summary>HttpClient tuned for short lookups that must survive network switches.</summary>
-    public static HttpClient CreateHttpClient()
+    /// <param name="appVersion">Version of the app, sent in the User-Agent.</param>
+    public static HttpClient CreateHttpClient(string appVersion)
     {
         var handler = new SocketsHttpHandler
         {
@@ -26,8 +33,17 @@ public sealed class HttpPublicIpResolver : IPublicIpResolver
             PooledConnectionIdleTimeout = TimeSpan.FromSeconds(20),
         };
 
-        var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(6) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("MyPublicIp/2.0 (+https://github.com/phnogues/MyPublicIp)");
+        return CreateHttpClient(appVersion, handler);
+    }
+
+    internal static HttpClient CreateHttpClient(string appVersion, HttpMessageHandler handler)
+    {
+        var http = new HttpClient(handler)
+        {
+            Timeout = TimeSpan.FromSeconds(6),
+            MaxResponseContentBufferSize = MaxResponseSize,
+        };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"MyPublicIp/{appVersion} (+https://github.com/phnogues/MyPublicIp)");
         return http;
     }
 

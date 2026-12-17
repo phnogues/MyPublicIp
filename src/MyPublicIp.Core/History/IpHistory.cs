@@ -73,6 +73,22 @@ public sealed class IpHistory
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// Forgets every recorded address. The current one is recorded again at the next lookup,
+    /// as the first of a new history, so without a notification.
+    /// </summary>
+    public void Clear()
+    {
+        if (_entries.Count == 0)
+        {
+            return;
+        }
+
+        _entries.Clear();
+        _store.Save(_entries);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Adds the country of an address once the geolocation service has answered.</summary>
     public void SetCountry(string address, string countryCode)
     {

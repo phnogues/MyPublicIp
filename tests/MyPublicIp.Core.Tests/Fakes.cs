@@ -143,7 +143,13 @@ internal sealed class FakeLocalNetwork : ILocalNetworkInfo
 
     public NetworkDetails? GetPrimaryNetwork() => Details;
 
-    public VpnStatus GetVpnStatus() => Vpn;
+    public int VpnReads { get; private set; }
+
+    public VpnStatus GetVpnStatus()
+    {
+        VpnReads++;
+        return Vpn;
+    }
 }
 
 internal sealed class FakeGeoLocator : IGeoLocator

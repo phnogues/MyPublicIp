@@ -41,7 +41,7 @@ the notification area, always up to date, and tells you when it changes.
   and the live latency with a small chart and a quality rating.
 - **Network**: Wi-Fi or Ethernet, network name and signal, local IP, gateway, DNS servers, MAC address,
   adapter and link speed. Every value is copied in one click.
-- **History**: the recent public addresses with their date, country and VPN.
+- **History**: the recent public addresses with their date, country and VPN, which can be cleared at any time.
 - **VPN at a glance**: a green dot on the tray icon while a VPN is connected.
 - **Notifications** when the public IP changes or the VPN connects or drops, with a button to copy the new address.
 - **Keyboard shortcut**: Win+Shift+I copies the public IP from any app.

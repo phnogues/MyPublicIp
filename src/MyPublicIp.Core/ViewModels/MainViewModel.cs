@@ -68,6 +68,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Settings.HotkeyPressed += OnHotkeyPressed;
 
         UpdateHistory();
+        Connection.UpdateVpn(_localNetwork.GetVpnStatus());
         Apply(monitor.Current);
     }
 
@@ -117,6 +118,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public partial IReadOnlyList<HistoryRow> History { get; private set; } = [];
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ClearHistoryCommand))]
     public partial bool HasHistory { get; private set; }
 
     public bool IsStatusOpen => Status != StatusKind.None;
@@ -143,6 +145,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void Refresh() => _monitor.RequestRefresh();
+
+    [RelayCommand(CanExecute = nameof(HasHistory))]
+    private void ClearHistory() => _history.Clear();
 
     [RelayCommand(CanExecute = nameof(HasIPv4))]
     private Task CopyIPv4Async() => CopyAsync(_snapshot.IPv4, "ipv4");
@@ -191,7 +196,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void Apply(IpSnapshot snapshot)
     {
-        bool addressChanged = snapshot.IPv4 != _snapshot.IPv4 || snapshot.IPv6 != _snapshot.IPv6;
         _snapshot = snapshot;
         bool lookingUp = snapshot.Status == IpLookupStatus.Pending;
 
@@ -211,12 +215,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             _ => (StatusKind.None, string.Empty, string.Empty),
         };
 
-        // The adapters and the VPN change with the same network events as the public address
-        RefreshLocalNetwork();
+        // The adapters and the VPN change with the same network events as the public address.
+        // Read once per lookup, not again for each partial result.
+        if (!snapshot.IsRefreshing)
+        {
+            RefreshLocalNetwork();
+        }
+
         _history.Observe(snapshot, Connection.Vpn);
         TrayToolTip = BuildToolTip(snapshot);
 
-        if (addressChanged && !snapshot.IsRefreshing)
+        // Only on complete results: IPv4 is published before IPv6 while the lookup goes on.
+        // An address already located is not looked up again (see ConnectionViewModel.LocateAsync).
+        if (!snapshot.IsRefreshing)
         {
             _ = LocateAsync(snapshot.IPv4 ?? snapshot.IPv6);
         }

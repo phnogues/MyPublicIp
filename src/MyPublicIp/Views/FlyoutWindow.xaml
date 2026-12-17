@@ -291,6 +291,24 @@
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
+                <HyperlinkButton
+                    x:Uid="ClearHistoryButton"
+                    Padding="0"
+                    Visibility="{x:Bind ViewModel.HasHistory, Mode=OneWay}"
+                    Click="OnClearHistoryClicked">
+                    <FlyoutBase.AttachedFlyout>
+                        <Flyout x:Name="ClearHistoryFlyout">
+                            <StackPanel MaxWidth="260" Spacing="12">
+                                <TextBlock x:Uid="ClearHistoryConfirmText" TextWrapping="Wrap" />
+                                <Button
+                                    x:Uid="ClearHistoryConfirmButton"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Command="{x:Bind ViewModel.ClearHistoryCommand}"
+                                    Click="OnClearHistoryConfirmed" />
+                            </StackPanel>
+                        </Flyout>
+                    </FlyoutBase.AttachedFlyout>
+                </HyperlinkButton>
             </StackPanel>
 
             <!-- Settings -->
