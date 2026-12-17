@@ -1,6 +1,6 @@
 # Privacy policy – My Public IP Address
 
-*Last updated: October 19, 2026*
+*Last updated: December 17, 2026*
 
 My Public IP Address shows the public IP address of your internet connection in the Windows notification area, where it is located, whether a VPN is on, and the quality of the connection.
 
@@ -47,7 +47,7 @@ For any question, open an issue at https://github.com/phnogues/MyPublicIp/issues
 
 # Politique de confidentialité – My Public IP Address
 
-*Dernière mise à jour : 19 octobre 2026*
+*Dernière mise à jour : 17 décembre 2026*
 
 My Public IP Address affiche l'adresse IP publique de votre connexion Internet dans la zone de notification de Windows, l'endroit où elle est localisée, la présence d'un VPN et la qualité de la connexion.
 
