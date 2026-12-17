@@ -57,7 +57,9 @@ public sealed class ConnectionViewModelTests : IDisposable
 
         _fixture.Probe.Enqueue(TimeSpan.FromMilliseconds(18));
         _fixture.Latency.Start();
-        await Wait.UntilAsync(() => connection.Quality != ConnectionQuality.Unknown, "the first measurement is shown");
+        // LatencyText is the last property updated, from the measurement thread in tests (no UI thread):
+        // waiting on an earlier one could read the text before it is set
+        await Wait.UntilAsync(() => connection.LatencyText != "LatencyMeasuring", "the first measurement is shown");
 
         Assert.Equal(ConnectionQuality.Excellent, connection.Quality);
         Assert.Equal("LatencyValue(18|QualityExcellent)", connection.LatencyText);
@@ -71,7 +73,9 @@ public sealed class ConnectionViewModelTests : IDisposable
 
         _fixture.Probe.Default = null;
         _fixture.Latency.Start();
-        await Wait.UntilAsync(() => connection.Quality != ConnectionQuality.Unknown, "the first measurement is shown");
+        // LatencyText is the last property updated, from the measurement thread in tests (no UI thread):
+        // waiting on an earlier one could read the text before it is set
+        await Wait.UntilAsync(() => connection.LatencyText != "LatencyMeasuring", "the first measurement is shown");
 
         Assert.Equal(ConnectionQuality.Unreachable, connection.Quality);
         Assert.Equal("QualityUnreachable", connection.LatencyText);
